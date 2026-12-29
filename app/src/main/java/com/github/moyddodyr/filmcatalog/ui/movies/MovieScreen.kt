@@ -19,11 +19,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults.contentPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,6 +44,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalFocusManager
 
 
 @Composable
@@ -56,18 +61,52 @@ fun MovieScreen(
     onSearchClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val focusManager = LocalFocusManager.current
     Column(modifier = Modifier.fillMaxSize()) {
 
         var text by rememberSaveable { mutableStateOf("") }
 
-        OutlinedTextField(
-            value = text,
-            onValueChange = {text = it},
-            label = { Text("Поиск по названию") },
-            singleLine = true
-        )
-        Button(onClick = { onSearchClick(text) }) { Text("Поиск") }
-        Box(modifier = Modifier.weight(1f))
+        Column (
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(top = 16.dp, bottom = 16.dp)
+                .fillMaxWidth()
+
+        ) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text("Поиск по названию") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                 colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color.Blue,
+                    focusedLabelColor = Color.Blue,
+                    cursorColor = Color.Blue
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        onSearchClick(text)
+                        focusManager.clearFocus()
+                    }
+                ),
+
+            )
+            Button(
+                onClick = { onSearchClick(text)
+                    focusManager.clearFocus()},
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Blue,
+                    contentColor = Color.White,
+                ),
+                modifier = Modifier.size(width = 100.dp, height = 40.dp),
+
+            ) { Text("Поиск") }
+        }
+        Box(modifier = Modifier.weight(1f)
+            .fillMaxWidth())
         {
             if (isLoading) {
                 Box(
@@ -96,7 +135,7 @@ fun MovieScreen(
                     }
                 }
             } else if (movies.isEmpty()) {
-                Text(text = "Фильмы не найдены", modifier = modifier)
+                Text(text = "Фильмы не найдены", modifier = Modifier.align(Alignment.TopCenter))
             } else {
                 Column(
                     modifier = modifier.fillMaxWidth()

@@ -124,6 +124,13 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun GreetingPreview() {
     FilmCatalogTheme {
-        Greeting("Android")
+        MovieScreen(
+            movies = emptyList(),
+            isLoading = false,
+            errorMessage = null,
+            currentPage = 1,
+            totalPages = 0,
+            onRetry = {}, onPageClick = {}, onSearchClick = {}
+        )
     }
 }

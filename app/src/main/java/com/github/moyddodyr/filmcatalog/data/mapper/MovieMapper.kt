@@ -9,7 +9,7 @@ fun MovieDto.toDomainModel(): Movie{
         posterUrl = poster?.url,
         ratingKp = rating?.kp,
         genres = genres,
-        year = year,
+        year = if(year != null && year > 0) year else null,
         description = description,
     )
 }
