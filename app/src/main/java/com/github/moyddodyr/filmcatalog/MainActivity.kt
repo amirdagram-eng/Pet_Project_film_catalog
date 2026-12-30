@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private var errorMessage by mutableStateOf<String?>(null)
     private var totalPages by mutableStateOf(0)
     private var activeQuery by mutableStateOf("")
+    private var lastRequestPage = 1
     var currentPage = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,7 +49,10 @@ class MainActivity : ComponentActivity() {
                         movies = movies,
                         isLoading = isLoading,
                         errorMessage = errorMessage,
-                        onRetry = {loadMovies()},
+                        onRetry = {loadMovies(
+                            pageNumber = lastRequestPage,
+                            query = activeQuery
+                        )},
                         //onNext = {loadMovies(pageNumber = currentPage + 1)},
                         onPageClick = {page -> loadMovies(pageNumber = page, query = activeQuery)},
                         currentPage = currentPage,
@@ -68,6 +72,8 @@ class MainActivity : ComponentActivity() {
         pageNumber: Int  = 1,
         query: String = ""
     ) {
+        lastRequestPage = pageNumber
+
         lifecycleScope.launch {
             isLoading = true
             errorMessage = null

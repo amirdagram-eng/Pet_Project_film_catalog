@@ -30,9 +30,9 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults.contentPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-    import androidx.compose.runtime.mutableStateOf
-    import androidx.compose.runtime.saveable.rememberSaveable
-    import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -61,52 +61,23 @@ fun MovieScreen(
     onSearchClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val focusManager = LocalFocusManager.current
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
+
 
         var text by rememberSaveable { mutableStateOf("") }
 
-        Column (
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        MovieSearchBar(
+            text = text,
+            onTextChange = { text = it },
+            onSearchClick = { onSearchClick(text) }
+        )
+
+
+        Box(
             modifier = Modifier
-                .padding(top = 16.dp, bottom = 16.dp)
+                .weight(1f)
                 .fillMaxWidth()
-
-        ) {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = { Text("Поиск по названию") },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Blue,
-                    focusedLabelColor = Color.Blue,
-                    cursorColor = Color.Blue
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onSearchClick(text)
-                        focusManager.clearFocus()
-                    }
-                ),
-
-            )
-            Button(
-                onClick = { onSearchClick(text)
-                    focusManager.clearFocus()},
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Blue,
-                    contentColor = Color.White,
-                ),
-                modifier = Modifier.size(width = 100.dp, height = 40.dp),
-
-            ) { Text("Поиск") }
-        }
-        Box(modifier = Modifier.weight(1f)
-            .fillMaxWidth())
+        )
         {
             if (isLoading) {
                 Box(
@@ -150,55 +121,13 @@ fun MovieScreen(
                 }
             }
         }
-                if (totalPages > 0) {
-                    var visibleCount = minOf(totalPages, 5)
-                    var firstPage = (currentPage - 2).coerceIn(1, totalPages - visibleCount + 1)
-                    var lastPage = firstPage + visibleCount - 1
-
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(
-                            8.dp,
-                            Alignment.CenterHorizontally
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                    ) {
-                        val pages = (firstPage..lastPage).toList()
-                        items(pages, key = {it}) { page ->
-                            key(page) {
-                                val isSelected = page == currentPage
-                                val backgroundColor = if (isSelected) Color.Blue else Color.White
-                                val textColor = if (isSelected) Color.White else Color.Blue
-
-                                val targetWidth = if (isSelected) 50.dp else 40.dp
-                                val animatedWidth = animateDpAsState(
-                                    targetValue = targetWidth,
-                                    label = "Page button width"
-                                )
-                                OutlinedButton(
-                                    onClick = { onPageClick(page) },
-                                    modifier = Modifier.size(
-                                        width = animatedWidth.value,
-                                        height = 40.dp
-                                    ),
-                                    shape = CircleShape,
-                                    contentPadding = PaddingValues(0.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = backgroundColor,
-                                        contentColor = textColor,
-                                    ),
-                                    border = BorderStroke(1.dp, Color.Blue)
-                                )
-                                {
-                                    Text(text = page.toString())
-                                }
-                            }
-                            }
-                        }
-                    }
-                }
+        Pagination(
+            currentPage = currentPage,
+            totalPages = totalPages,
+            onPageClick = onPageClick
+        )
     }
+}
 
 
 @Composable
@@ -252,3 +181,108 @@ fun MovieItem(movie: Movie) {
         }
     }
 }
+
+@Composable
+fun MovieSearchBar(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onSearchClick: () -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .padding(top = 16.dp, bottom = 16.dp)
+            .fillMaxWidth()
+
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            label = { Text("Поиск по названию") },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Blue,
+                focusedLabelColor = Color.Blue,
+                cursorColor = Color.Blue
+            ),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(
+                onSearch = {
+                    onSearchClick()
+                    focusManager.clearFocus()
+                }
+            )
+        )
+        Button(
+            onClick = {
+                onSearchClick()
+                focusManager.clearFocus()
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Blue,
+                contentColor = Color.White,
+            ),
+            modifier = Modifier.size(width = 100.dp, height = 40.dp),
+
+            ) { Text("Поиск") }
+    }
+}
+
+@Composable
+fun Pagination(
+    currentPage: Int,
+    totalPages: Int,
+    onPageClick: (Int) -> Unit
+) {
+    if (totalPages > 0) {
+        val visibleCount = minOf(totalPages, 5)
+        val firstPage = (currentPage - 2).coerceIn(1, totalPages - visibleCount + 1)
+        val lastPage = firstPage + visibleCount - 1
+
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(
+                8.dp,
+                Alignment.CenterHorizontally
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+        ) {
+            val pages = (firstPage..lastPage).toList()
+            items(pages, key = { it }) { page ->
+                val isSelected = page == currentPage
+                val backgroundColor = if (isSelected) Color.Blue else Color.White
+                val textColor = if (isSelected) Color.White else Color.Blue
+
+                val targetWidth = if (isSelected) 50.dp else 40.dp
+                val animatedWidth = animateDpAsState(
+                    targetValue = targetWidth,
+                    label = "Page button width"
+                )
+                OutlinedButton(
+                    onClick = { onPageClick(page) },
+                    modifier = Modifier.size(
+                        width = animatedWidth.value,
+                        height = 40.dp
+                    ),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = backgroundColor,
+                        contentColor = textColor,
+                    ),
+                    border = BorderStroke(1.dp, Color.Blue)
+                )
+                {
+                    Text(text = page.toString())
+                }
+            }
+        }
+    }
+}
+
+
